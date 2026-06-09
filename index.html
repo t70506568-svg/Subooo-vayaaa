@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সুবর্ণার জন্য 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050508;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --accent: #c8a2d4;
+    --accent2: #f0c4e4;
+    --text: #e8e0f0;
+    --muted: rgba(232,224,240,0.45);
+    --gold: #e8c87a;
+    --glass: rgba(255,255,255,0.05);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind Siliguri', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS ── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── LOADING ── */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.8s ease;
+  }
+  .loader-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .loader-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-family: 'Hind Siliguri', sans-serif;
+  }
+  .loader-bar {
+    width: 180px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    animation: load 1.8s ease forwards;
+    border-radius: 2px;
+  }
+  @keyframes load { to { width: 100%; } }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+  /* ── MAIN ── */
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-family: 'Hind Siliguri', sans-serif;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 10vw, 6.5rem);
+    line-height: 1.08;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 20%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint svg { width: 20px; opacity: 0.5; }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    font-family: 'Hind Siliguri', sans-serif;
+  }
+
+  /* ── Q&A ── */
+  #qa-section .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+  .qa-intro {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 3rem;
+    line-height: 1.75;
+  }
+
+  .qa-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    backdrop-filter: blur(12px);
+  }
+  .qa-card:hover { border-color: rgba(200,162,212,0.3); box-shadow: 0 0 30px rgba(200,162,212,0.06); }
+
+  .qa-question {
+    padding: 1.4rem 1.6rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    user-select: none;
+  }
+  .qa-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    opacity: 0.6;
+    min-width: 2rem;
+    font-style: italic;
+  }
+  .qa-q-text {
+    flex: 1;
+    font-size: 1rem;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+  .qa-arrow {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--muted);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s, border-color 0.3s;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .qa-card.open .qa-arrow {
+    transform: rotate(180deg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .qa-choices {
+    padding: 0 1.6rem 1.4rem 4.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    display: none;
+  }
+  .qa-card.open .qa-choices { display: flex; }
+
+  .choice-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1.1rem;
+    color: var(--text);
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s;
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: rgba(200,162,212,0.1);
+    border-color: rgba(200,162,212,0.4);
+    color: var(--accent);
+  }
+  .choice-btn.correct {
+    background: rgba(100,220,130,0.1);
+    border-color: rgba(100,220,130,0.5);
+    color: #7eeba0;
+  }
+  .choice-btn.wrong {
+    background: rgba(255,100,100,0.08);
+    border-color: rgba(255,100,100,0.3);
+    color: rgba(255,120,120,0.8);
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  .qa-reveal {
+    padding: 0 1.6rem 1.4rem 4.2rem;
+    display: none;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .qa-card.answered .qa-reveal { display: block; }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 3rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .progress-text {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 auto;
+    max-width: 760px;
+  }
+
+  /* ── LETTER ── */
+  #letter-section {
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .letter-lock {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+  }
+  .lock-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .lock-msg { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+  .letter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+
+  .flower-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.2rem 2.5rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .flower-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.06;
+    pointer-events: none;
+  }
+  .flower-card:hover {
+    border-color: rgba(200,162,212,0.25);
+    box-shadow: 0 0 40px rgba(200,162,212,0.05);
+  }
+
+  .flower-emoji { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .flower-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--accent2);
+    margin-bottom: 0.5rem;
+  }
+  .flower-tagline {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .flower-text {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: rgba(232,224,240,0.8);
+  }
+
+  /* ── CLOSING ── */
+  .closing-block {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    margin-top: 1.5rem;
+  }
+  .closing-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .closing-sig {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999;
+    animation: fall 3s ease forwards;
+  }
+  @keyframes fall {
+    0% { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* ── SCORE BADGE ── */
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(200,162,212,0.1);
+    border: 1px solid rgba(200,162,212,0.3);
+    border-radius: 50px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 2rem;
+    transition: all 0.5s;
+  }
+
+  @media(max-width:600px) {
+    .qa-choices { padding-left: 1.6rem; }
+    .qa-reveal { padding-left: 1.6rem; }
+    .flower-card { padding: 1.6rem 1.5rem; }
+    .closing-block { padding: 2.5rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">সুবর্ণার জন্য</div>
+  <div class="loader-sub">Loading something special...</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero" style="max-width:100%; padding: 2rem;">
+    <div class="hero-eyebrow">সাঈদ → সুবর্ণা · একটি ছোট্ট উপহার</div>
+    <h1 class="hero-title">সুবর্ণা<br><em style="font-style:italic; font-size:0.6em; opacity:0.7;">আপনার জন্য</em></h1>
+    <p class="hero-sub">মন খারাপ থাকলে কী হয়, একটু হাসলেই পৃথিবী সুন্দর হয়ে যায়। চলুন শুরু করি।</p>
+    <div class="scroll-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      নিচে যান
+    </div>
+  </section>
+
+  <!-- Q&A SECTION -->
+  <section id="qa-section">
+    <div class="section-label">☁️ পর্ব এক — জিজ্ঞাসাবাদ</div>
+    <h2 class="section-title">সুবর্ণার বিচার শুরু হোক</h2>
+    <p class="qa-intro">নিচের প্রশ্নগুলো সত্যি সত্যি কঠিন। মিথ্যা উত্তর দিলে আমি বুঝতে পারব না, কিন্তু আপনার বিবেক বুঝবে। 😌</p>
+
+    <div class="progress-text" id="progress-text">০ / ৭ সম্পন্ন</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+
+    <div id="qa-container"></div>
+
+    <div class="score-badge" id="score-badge" style="display:none">
+      🌸 স্কোর: <span id="score-num">০</span> / ৭
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LETTER SECTION -->
+  <section id="letter-section" style="opacity:1; transform:translateY(0)">
+    <div id="letter-locked" class="letter-lock">
+      <div class="lock-icon">🔒</div>
+      <p class="lock-msg">চিঠি পড়তে চাইলে আগে সব প্রশ্নের উত্তর দিন।<br>যাচাই চলছে... আপনি কি সত্যিই সুবর্ণা?</p>
+    </div>
+
+    <div id="letter-content" style="display:none">
+      <div class="section-label">🌸 পর্ব দুই — চিঠি</div>
+      <h2 class="letter-title">ফুলের ভাষায় আপনাকে</h2>
+
+      <div class="flower-card">
+        <span class="flower-emoji">🌻</span>
+        <div class="flower-name">সূর্যমুখী</div>
+        <div class="flower-tagline">Helianthus annuus · আলোর সাথী</div>
+        <p class="flower-text">
+          সূর্যমুখী সবসময় সূর্যের দিকে মুখ করে থাকে — মেঘলা দিনেও, বৃষ্টিতেও। আপনিও ঠিক এরকম। যতই মন খারাপ হোক, আপনার মধ্যে একটা আলো আছে যেটা নিভে না। আশেপাশের মানুষগুলো সেই আলো দেখতে পায়, এমনকি যখন আপনি নিজে দেখতে পান না।
+        </p>
+      </div>
+
+      <div class="flower-card">
+        <span class="flower-emoji">🪷</span>
+        <div class="flower-name">পদ্মফুল</div>
+        <div class="flower-tagline">Nelumbo nucifera · কাদার মধ্যে সৌন্দর্য</div>
+        <p class="flower-text">
+          পদ্মফুল কাদার মধ্যে জন্মেও কাদা ছোঁয় না — পরিষ্কার থাকে, স্থির থাকে, সুন্দর থাকে। জীবনে যত কঠিন পরিস্থিতিই আসুক, আপনি নিজেকে ধরে রাখেন। এটা সবার পক্ষে সম্ভব না। এটা আপনার শক্তি।
+        </p>
+      </div>
+
+      <div class="flower-card">
+        <span class="flower-emoji">🌸</span>
+        <div class="flower-name">চেরি ব্লসম</div>
+        <div class="flower-tagline">Prunus serrulata · ক্ষণস্থায়ী কিন্তু অসাধারণ</div>
+        <p class="flower-text">
+          চেরি ব্লসম মাত্র কয়েকদিন ফোটে — কিন্তু সেই কয়েকদিন পুরো পৃথিবীকে থামিয়ে দেয়। আপনার হাসিটাও ঠিক এরকম। যেদিন হাসেন, সেদিন আশেপাশের পরিবেশটা একটু হালকা হয়ে যায়। তাই মন খারাপ থাকলেও মাঝে মাঝে হাসুন — নিজের জন্য।
+        </p>
+      </div>
+
+      <div class="flower-card">
+        <span class="flower-emoji">🌿</span>
+        <div class="flower-name">লাভেন্ডার</div>
+        <div class="flower-tagline">Lavandula · শান্তির প্রতীক</div>
+        <p class="flower-text">
+          লাভেন্ডার দেখতে সাদামাটা, কিন্তু এর গন্ধে মানুষ শান্ত হয়ে যায়, ঘুম আসে, মন হালকা হয়। আপনার সাথে থাকলে একটা আরামের অনুভূতি আসে — এটা সব মানুষের মধ্যে থাকে না। এটা একটা বিশেষ গুণ।
+        </p>
+      </div>
+
+      <div class="closing-block">
+        <p class="closing-quote">
+          "মন খারাপের দিনগুলোও শেষ হয়। কালকের সকাল একটু অন্যরকম হবে — এটা নিশ্চিত।"
+        </p>
+        <p class="closing-sig">— আপনার বন্ধু, সাঈদ 🌸</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ── THREE.JS BACKGROUND ──
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 12);
+
+  // Floating particles
+  const geometry = new THREE.BufferGeometry();
+  const count = 280;
+  const positions = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 60;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 60;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    sizes[i] = Math.random() * 2.5 + 0.5;
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.PointsMaterial({
+    color: 0xc8a2d4,
+    size: 0.06,
+    transparent: true,
+    opacity: 0.55,
+    sizeAttenuation: true,
+  });
+  const points = new THREE.Points(geometry, mat);
+  scene.add(points);
+
+  // Torus rings
+  const torusMat = new THREE.MeshBasicMaterial({ color: 0xc8a2d4, wireframe: true, opacity: 0.05, transparent: true });
+  const torus1 = new THREE.Mesh(new THREE.TorusGeometry(5, 0.04, 8, 80), torusMat);
+  torus1.rotation.x = 1.2;
+  scene.add(torus1);
+  const torus2 = new THREE.Mesh(new THREE.TorusGeometry(8, 0.03, 6, 60), torusMat.clone());
+  torus2.material.opacity = 0.03;
+  torus2.rotation.y = 0.8;
+  scene.add(torus2);
+
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = (e.clientX / window.innerWidth - 0.5) * 0.8;
+    my = (e.clientY / window.innerHeight - 0.5) * 0.8;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.004;
+    points.rotation.y = t * 0.05 + mx * 0.15;
+    points.rotation.x = t * 0.02 + my * 0.1;
+    torus1.rotation.z = t * 0.12;
+    torus2.rotation.x = t * 0.07;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.style.opacity = '0';
+    setTimeout(() => loader.style.display = 'none', 800);
+  }, 2000);
+});
+
+// ── Q&A DATA ──
+const questions = [
+  {
+    q: "সুবর্ণা আপনি রাতে ঘুমানোর আগে কতটা স্ক্রল করেন?",
+    choices: ["৫ মিনিট, তারপর ঘুম", "আধা ঘণ্টা, দায়িত্বশীল মানুষ আমি", "১ ঘণ্টা কিন্তু সকালে অস্বীকার করব", "ঘুমাই কখন? স্ক্রলই তো করি সারারাত"],
+    correct: 3,
+    reveal: "হা! ধরা পড়ে গেছেন। ফোন রাখুন এখন। এই মুহূর্তে। 😤"
+  },
+  {
+    q: "মন খারাপ থাকলে আপনি সাধারণত কী করেন?",
+    choices: ["গান শুনি", "খাই, অনেক খাই", "চুপচাপ শুয়ে থাকি", "উপরের সবকটা, ক্রমান্বয়ে"],
+    correct: 3,
+    reveal: "সম্পূর্ণ বৈজ্ঞানিক পদ্ধতি। আপনি এটা নিজেই আবিষ্কার করেছেন?"
+  },
+  {
+    q: "আপনি নিজেকে কোন প্রাণীর সাথে তুলনা করবেন?",
+    choices: ["বিড়াল — ঘুমাই, স্বাধীন, কাউকে ভ্রুক্ষেপ করি না", "পেঁচা — রাতে জাগি, দার্শনিক মনোভাব", "কুকুর — সবার সাথে ভালো ব্যবহার করি", "পাণ্ডা — শুধু খাই আর ঘুমাই"],
+    correct: 0,
+    reveal: "বিড়াল উত্তর দিলে আমি অবাক হতাম না। বিড়াল মানুষরা সব এক রকম। 🐱"
+  },
+  {
+    q: "আপনার সবচেয়ে বড় প্রতিভা কোনটা?",
+    choices: ["যেকোনো পরিস্থিতিতে ঘুমাতে পারা", "মানুষকে instantly judge করা, বেশিরভাগ সময় ঠিকও থাকে", "নিজে মন খারাপ থাকলেও হাসতে পারা", "এমন কিছুতে টাকা খরচ করা যা দরকার নেই"],
+    correct: 2,
+    reveal: "এটা আসলে অনেক বড় গুণ, মজার কথা মনে হলেও। সত্যি বলছি।"
+  },
+  {
+    q: "কেউ আপনাকে মন খারাপ করিয়ে দিলে আপনি কী করেন?",
+    choices: ["মুখে কিছু বলি না, মনে রাখি চিরকাল", "সাথে সাথে বলে দিই", "মন খারাপ করে বসে থাকি নিজেই", "ভুলে যাই, মাফ করে দিই"],
+    correct: 0,
+    reveal: "চোখ বন্ধ করে প্রথম অপশন বলা যায়। সৎ মানুষ আপনি। 😌"
+  },
+  {
+    q: "আপনি যদি একটা বই হতেন কোনটা হতেন?",
+    choices: ["রহস্য উপন্যাস — বাইরে থেকে বোঝা কঠিন", "কবিতার বই — সুন্দর কিন্তু সবাই বোঝে না", "ডায়েরি — অনেক কিছু ভিতরে, বাইরে দেখা যায় না", "রান্নার বই — practical, সবসময় কাজে লাগে"],
+    correct: 2,
+    reveal: "ডায়েরি হওয়াটা খারাপ না। মানে হলো আপনার গভীরতা আছে।"
+  },
+  {
+    q: "এই সাইটটা দেখে আপনার প্রতিক্রিয়া কী?",
+    choices: ["হাহা পাগল মানুষ", "অনেক কষ্ট করেছে, কিন্তু মুখে বলব না", "মন একটু ভালো হয়েছে 🥺", "উপরের সবকটাই, একসাথে"],
+    correct: 3,
+    reveal: "সব ঠিক আছে। মন ভালো থাকুন। এটাই চাওয়া ছিল। 🌸"
+  }
+];
+
+let answered = 0;
+let score = 0;
+
+const toBengaliNum = n => String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+function updateProgress() {
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${toBengaliNum(answered)} / ${toBengaliNum(questions.length)} সম্পন্ন`;
+  if (answered === questions.length) {
+    document.getElementById('score-badge').style.display = 'inline-flex';
+    document.getElementById('score-num').textContent = toBengaliNum(score);
+    unlockLetter();
+  }
+}
+
+function unlockLetter() {
+  const section = document.getElementById('letter-section');
+  section.style.opacity = '1';
+  section.style.transform = 'translateY(0)';
+  section.style.pointerEvents = 'all';
+  document.getElementById('letter-locked').style.display = 'none';
+  document.getElementById('letter-content').style.display = 'block';
+  launchConfetti();
+  setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+}
+
+function launchConfetti() {
+  const colors = ['#c8a2d4','#f0c4e4','#e8c87a','#7eeba0','#fff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-10px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 50);
+  }
+}
+
+function buildQA() {
+  const container = document.getElementById('qa-container');
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'qa-card';
+    card.dataset.index = i;
+
+    card.innerHTML = `
+      <div class="qa-question">
+        <span class="qa-num">${i + 1}</span>
+        <span class="qa-q-text">${q.q}</span>
+        <span class="qa-arrow">▾</span>
+      </div>
+      <div class="qa-choices">
+        ${q.choices.map((c, ci) => `<button class="choice-btn" data-qi="${i}" data-ci="${ci}">${c}</button>`).join('')}
+      </div>
+      <div class="qa-reveal">${q.reveal}</div>
+    `;
+
+    card.querySelector('.qa-question').addEventListener('click', () => {
+      if (card.classList.contains('answered')) return;
+      card.classList.toggle('open');
+    });
+
+    card.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ci = parseInt(btn.dataset.ci);
+        const qi = parseInt(btn.dataset.qi);
+        const correct = questions[qi].correct;
+
+        card.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+        if (ci === correct) {
+          btn.classList.add('correct');
+          score++;
+        } else {
+          btn.classList.add('wrong');
+          card.querySelectorAll('.choice-btn')[correct].classList.add('correct');
+        }
+        card.classList.add('answered', 'open');
+        answered++;
+        updateProgress();
+      });
+    });
+
+    container.appendChild(card);
+  });
+}
+
+buildQA();
+updateProgress();
+</script>
+</body>
+</html>
